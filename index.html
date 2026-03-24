@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Empathy Engine</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background: #f4f4f9; color: #333; }
+        h1 { color: #2c3e50; }
+        textarea { width: 100%; height: 120px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; margin-bottom: 20px; }
+        button { background: #3498db; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #2980b9; }
+        .results { margin-top: 30px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none; }
+        .badge { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 14px; font-weight: bold; margin-bottom: 10px; }
+        .stats { font-family: monospace; font-size: 14px; color: #555; margin-bottom: 20px;}
+        audio { width: 100%; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>🎙️ The Empathy Engine</h1>
+    <p>Type a sentence below to hear the AI adapt its vocal parameters to the emotion of the text.</p>
+
+    <form id="ttsForm">
+        <textarea id="textInput" name="text" placeholder="Try typing: 'I am so incredibly happy with this service!' or 'This is completely unacceptable and frustrating.'"></textarea>
+        <button type="submit" id="submitBtn">Synthesize Empathic Voice</button>
+    </form>
+
+    <div class="results" id="resultsArea">
+        <div class="badge" id="emotionBadge"></div>
+        <div class="stats" id="statsArea"></div>
+        <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <script>
+        document.getElementById('ttsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = document.getElementById('textInput').value;
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "Processing...";
+            
+            const formData = new FormData();
+            formData.append("text", text);
+
+            try {
+                const response = await fetch('/synthesize', { method: 'POST', body: formData });
+                
+                // Read Headers for Stats
+                const emotion = response.headers.get('X-Emotion-Detected');
+                const intensity = response.headers.get('X-Emotion-Intensity');
+                const rate = response.headers.get('X-Voice-Rate');
+                const pitch = response.headers.get('X-Voice-Pitch');
+
+                // Update UI
+                document.getElementById('emotionBadge').innerText = "Detected Emotion: " + emotion;
+                document.getElementById('emotionBadge').style.background = emotion === 'Frustrated' ? '#ff7675' : (emotion === 'Excited' || emotion === 'Happy' ? '#55efc4' : '#dfe6e9');
+                document.getElementById('statsArea').innerHTML = `Intensity: ${intensity} <br> Voice Modulation -> Rate: ${rate} | Pitch: ${pitch}`;
+
+                // Play Audio
+                const blob = await response.blob();
+                const audioUrl = URL.createObjectURL(blob);
+                const audioPlayer = document.getElementById('audioPlayer');
+                audioPlayer.src = audioUrl;
+                document.getElementById('resultsArea').style.display = 'block';
+                audioPlayer.play();
+
+            } catch (error) {
+                alert("Error synthesizing speech.");
+            } finally {
+                btn.innerText = "Synthesize Empathic Voice";
+            }
+        });
+    </script>
+</body>
+</html>
