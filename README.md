@@ -1,19 +1,37 @@
-# 🎙️ The Empathy Engine
+# 🎙️ The Empathy Engine: Emotional TTS Service
 
-## Overview
-"The Empathy Engine" is a dynamic Text-to-Speech (TTS) microservice designed to bridge the emotional disconnect in AI voice interactions. By analyzing the sentiment and intensity of input text, the engine dynamically modulates vocal prosody (pitch, rate, and volume) to deliver highly expressive, human-like audio.
+## I. Vision & Context
+In AI-driven interaction, the "uncanny valley" often creates a disconnect between a model's intelligence and its vocal delivery. **The Empathy Engine** is designed to bridge this gap by dynamically modulating vocal characteristics—pitch, rate, and volume—based on the detected emotional sentiment of the source text.
 
-## 🚀 Features & Bonus Objectives Completed
-- **Core Requirements:** Complete. Analyzes text, maps to emotions, modulates rate/pitch/volume, and outputs `.mp3`.
-- **Bonus 1 - Granular Emotions:** Detects 5 emotional states (Excited, Happy, Neutral, Concerned, Frustrated).
-- **Bonus 2 - Intensity Scaling:** Voice modulation scales based on the intensity of the detected emotion (e.g., slight annoyance vs. extreme frustration yield different pitch/rate changes).
-- **Bonus 3 - Web Interface:** Includes a modern, lightweight FastAPI + HTML/JS frontend to instantly test the system.
-- **Bonus 4 - SSML Integration:** Utilizes `edge-tts` which natively wraps Microsoft Azure TTS's SSML capabilities to apply the prosody changes flawlessly.
+## II. Key Features
+- **Emotion Detection:** Uses `vaderSentiment` to classify text into 5 granular categories (Excited, Happy, Neutral, Concerned, Frustrated).
+- **Vocal Parameter Modulation:** Programmatically adjusts **Rate**, **Pitch**, and **Volume** using SSML (Speech Synthesis Markup Language).
+- **Intensity Scaling:** Implements a multiplier logic where the strength of the emotion (intensity) directly dictates the degree of vocal shift.
+- **Web Interface:** A responsive FastAPI-powered UI for real-time testing and audio playback.
+- **High-Fidelity Audio:** Leverages `edge-tts` for natural, human-like neural voices.
 
-## 💻 How to Run (Local Setup)
+## III. 🛠️ How to Run (Local Setup)
 
-1. **Clone the repository** (or extract the folder).
-2. **Create a virtual environment** (recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows use `venv\Scripts\activate`
+This project leverages **[uv](https://github.com/astral-sh/uv)**, a high-performance Python package installer.
+
+### 1. Install `uv` (if not already installed)
+* **Windows (PowerShell):**
+    ```powershell
+    powershell -ExecutionPolicy ByPass -c "irm [https://astral.sh/uv/install.ps1](https://astral.sh/uv/install.ps1) | iex"
+    ```
+* **macOS / Linux:**
+    ```bash
+    curl -LsSf [https://astral.sh/uv/install.sh](https://astral.sh/uv/install.sh) | sh
+    ```
+
+### 2. Setup the Environment
+Navigate to the project root folder and run:
+```bash
+# Create a virtual environment
+uv venv
+
+# Activate the virtual environment
+# On Windows:
+.venv\Scripts\activate
+# On macOS/Linux:
+source .venv/bin/activate
